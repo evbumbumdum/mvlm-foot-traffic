@@ -80,6 +80,24 @@
     .paper { left:28%; top:8%; width:44%; }
   }
 
+  /* request form */
+  .ask-wrap { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:56px; align-items:start; }
+  .req { background:var(--sheet); color:var(--ink); border-radius:10px; padding:26px; box-shadow:var(--ring); display:grid; gap:6px; }
+  .req label { font-size:15px; font-weight:600; margin-top:8px; }
+  .req label:first-of-type { margin-top:0; }
+  .req label span { font-weight:400; color:var(--ink-soft); }
+  .req input, .req textarea { font:inherit; font-size:17px; color:var(--ink); background:#fff; border:1px solid #b9c4bf; border-radius:8px; padding:11px 12px; width:100%; }
+  .req textarea { resize:vertical; }
+  .req input:focus-visible, .req textarea:focus-visible { outline:2px solid var(--action); outline-offset:1px; border-color:var(--action); }
+  .req .hp { position:absolute; left:-9999px; width:1px; height:1px; }
+  .req .btn { margin-top:14px; justify-self:start; }
+  .req .btn[disabled] { opacity:.6; cursor:default; }
+  .close .req .msg { color:var(--ink); margin:8px 0 0; font-size:16px; min-height:1.5em; max-width:none; }
+  .close .req .msg.bad { color:#9c2a12; }
+  .req.done > :not(.msg) { display:none; }
+  .close .req.done .msg { font-size:19px; margin:0; }
+  @media (max-width:860px) { .ask-wrap { grid-template-columns:1fr; gap:28px; } }
+
   /* demonstration */
   .demo { padding-block:26px 96px; }
   .ask { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:22px; }
@@ -211,7 +229,7 @@
     <a href="#pricing">Pricing</a>
     <a href="articles.html">Articles</a>
     <a href="agencies.html">For agencies</a>
-    <a class="btn" href="mailto:mvlm.foot.traffic.co@gmail.com?subject=Free%20blog%20post">Get a free post</a>
+    <a class="btn" href="#free-post">Get a free post</a>
   </nav>
 </header>
 
@@ -221,7 +239,7 @@
   <div class="open-text">
     <h1>Blog posts for auto repair shops, <mark>written for you</mark> every month.</h1>
     <p>Ready-to-publish posts that answer what people in your town search before they pick a shop. Flat monthly fee, no contract, and the first post is free.</p>
-    <a class="btn" href="mailto:mvlm.foot.traffic.co@gmail.com?subject=Free%20blog%20post">Get a free post</a>
+    <a class="btn" href="#free-post">Get a free post</a>
   </div>
   <div class="scene" id="scene" aria-hidden="true">
     <div class="paper p3"></div>
@@ -337,12 +355,26 @@
 
 </main>
 
-<div class="close">
-  <div class="wrap">
-    <h2>See one post for your company before you decide.</h2>
-    <p>Email your website address. We'll pick a topic your customers search for and write the post, free.</p>
-    <a class="btn" href="mailto:mvlm.foot.traffic.co@gmail.com?subject=Free%20blog%20post">Email for a free post</a>
-    <p class="addr">mvlm.foot.traffic.co@gmail.com</p>
+<div class="close" id="free-post">
+  <div class="wrap ask-wrap">
+    <div>
+      <h2>See one post for your company before you decide.</h2>
+      <p>Tell us your website. We'll pick a topic your customers search for, write the post, and email it to you, free.</p>
+      <p class="addr">Prefer email? mvlm.foot.traffic.co@gmail.com</p>
+    </div>
+    <form class="req" id="req" action="https://formsubmit.co/mvlm.foot.traffic.co@gmail.com" method="POST" novalidate>
+      <input type="hidden" name="_subject" value="Free blog post request">
+      <input type="hidden" name="_template" value="table">
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+      <label for="f-site">Your shop's website</label>
+      <input id="f-site" name="website" type="text" inputmode="url" autocomplete="url" placeholder="yourshop.com" required>
+      <label for="f-mail">Email to send the post to</label>
+      <input id="f-mail" name="email" type="email" autocomplete="email" placeholder="you@yourshop.com" required>
+      <label for="f-note">Anything we should know? <span>(optional)</span></label>
+      <textarea id="f-note" name="note" rows="2"></textarea>
+      <button class="btn" type="submit">Send me a free post</button>
+      <p class="msg" id="req-msg" role="status" aria-live="polite"></p>
+    </form>
   </div>
 </div>
 <footer><div class="wrap"><a href="articles.html">Articles</a> &nbsp;&middot;&nbsp; <a href="agencies.html">For agencies and web designers</a> &nbsp;&middot;&nbsp; <a href="sample-1.html">Samples</a><br>&copy; 2026 MVLM Foot Traffic Co. Blog writing for independent auto repair shops.</div></footer>
@@ -412,6 +444,28 @@
     });
   });
   show('heat', true);
+})();
+</script>
+
+<script>
+(function () {
+  var f = document.getElementById('req'); if (!f || !window.fetch) return;
+  var msg = document.getElementById('req-msg'), btn = f.querySelector('button');
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var site = f.website.value.trim(), mail = f.email.value.trim();
+    msg.className = 'msg bad';
+    if (!site || site.indexOf('.') < 1) { msg.textContent = 'Please enter your shop\'s website, like yourshop.com.'; f.website.focus(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { msg.textContent = 'Please enter an email address we can send the post to.'; f.email.focus(); return; }
+    if (f._honey.value) return;
+    msg.className = 'msg'; msg.textContent = 'Sending...'; btn.disabled = true;
+    fetch('https://formsubmit.co/ajax/mvlm.foot.traffic.co@gmail.com', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ _subject: 'Free blog post request', _template: 'table', website: site, email: mail, note: f.note.value.trim() })
+    }).then(function (r) { return r.json().then(function (d) { if (!r.ok || String(d.success) === 'false') throw 0; }); })
+      .then(function () { f.classList.add('done'); msg.textContent = 'Got it. Your free post will arrive by email within a few days.'; })
+      .catch(function () { btn.disabled = false; msg.className = 'msg bad'; msg.textContent = 'That did not send. Please email mvlm.foot.traffic.co@gmail.com instead.'; });
+  });
 })();
 </script>
 
