@@ -51,9 +51,34 @@
 
   /* opening */
   .open { padding-block:56px 34px; }
-  .open h1 { font-size:clamp(38px,6.2vw,76px); font-weight:650; max-width:15ch; }
+  .open h1 { font-size:clamp(38px,5.3vw,66px); font-weight:650; max-width:15ch; }
   .open p { font-size:clamp(19px,2vw,22px); color:var(--ink-soft); max-width:46ch; margin:22px 0 30px; }
   mark { background:linear-gradient(var(--mark),var(--mark)) no-repeat 0 78%/100% 62%; color:inherit; padding:0 .08em; }
+
+  /* opening: text beside a 3D stack of posts */
+  .open { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr); gap:32px; align-items:center; }
+  main { overflow-x:clip; }
+  .scene { position:relative; aspect-ratio:1/1.02; min-height:340px; perspective:1100px; }
+  .scene canvas { position:absolute; inset:-6% -14%; width:128%; height:112%; display:block; }
+  .scene.is-live .paper { display:none; }
+  .paper { position:absolute; left:22%; top:10%; width:56%; aspect-ratio:3/3.9; background:var(--sheet); border-radius:6px; box-shadow:var(--ring); transform-origin:50% 60%; }
+  .paper.p1 { transform:rotateY(-22deg) rotateX(5deg) rotateZ(3deg); padding:9% 9% 0; }
+  .paper.p2 { transform:rotateY(-22deg) rotateX(5deg) rotateZ(0deg) translate3d(7%,4%,-40px); }
+  .paper.p3 { transform:rotateY(-22deg) rotateX(5deg) rotateZ(-3deg) translate3d(14%,8%,-80px); }
+  .paper i { display:block; height:6px; width:52%; background:var(--hair); border-radius:3px; margin-bottom:9%; }
+  .paper b { display:block; height:13px; width:88%; background:var(--ink); border-radius:3px; margin-bottom:5%; }
+  .paper b + b { width:62%; margin-bottom:11%; }
+  .paper span { display:block; height:7px; background:#c9d1cd; border-radius:4px; margin-bottom:6%; }
+  .paper span.hl { box-shadow:0 0 0 6px var(--mark); background:#b9c1bd; width:64%; margin-left:6px; }
+  .paper span.hl.s { width:46%; }
+  .paper em { display:block; width:38%; height:22px; background:var(--action); border-radius:5px; margin-top:10%; }
+  .rise { will-change:transform,opacity; }
+  @media (max-width: 860px) {
+    .open { grid-template-columns:1fr; gap:8px; }
+    .scene { aspect-ratio:auto; height:300px; min-height:0; max-width:420px; width:100%; margin:0 auto; }
+    .scene canvas { inset:0 -8%; width:116%; height:100%; }
+    .paper { left:28%; top:8%; width:44%; }
+  }
 
   /* demonstration */
   .demo { padding-block:26px 96px; }
@@ -192,10 +217,17 @@
 
 <main id="top">
 
-<div class="wrap open">
-  <h1>Blog posts for auto repair shops, <mark>written for you</mark> every month.</h1>
-  <p>Ready-to-publish posts that answer what people in your town search before they pick a shop. Flat monthly fee, no contract, and the first post is free.</p>
-  <a class="btn" href="mailto:mvlm.foot.traffic.co@gmail.com?subject=Free%20blog%20post">Get a free post</a>
+<div class="wrap open" id="open">
+  <div class="open-text">
+    <h1>Blog posts for auto repair shops, <mark>written for you</mark> every month.</h1>
+    <p>Ready-to-publish posts that answer what people in your town search before they pick a shop. Flat monthly fee, no contract, and the first post is free.</p>
+    <a class="btn" href="mailto:mvlm.foot.traffic.co@gmail.com?subject=Free%20blog%20post">Get a free post</a>
+  </div>
+  <div class="scene" id="scene" aria-hidden="true">
+    <div class="paper p3"></div>
+    <div class="paper p2"></div>
+    <div class="paper p1"><i></i><b></b><b></b><span></span><span class="hl"></span><span></span><span></span><span class="hl s"></span><span></span><em></em></div>
+  </div>
 </div>
 
 <div class="wrap demo">
@@ -381,6 +413,34 @@
   });
   show('heat', true);
 })();
+</script>
+
+<script src="vendor/gsap.min.js" defer></script>
+<script src="vendor/ScrollTrigger.min.js" defer></script>
+<script type="module">
+// Motion: sections rise in as you scroll, and the opening shows a 3D stack of posts.
+// Everything here is optional. With no JavaScript, or with reduced motion on, the page is complete and still.
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const gsap = window.gsap;
+if (gsap && !still) {
+  gsap.registerPlugin(window.ScrollTrigger);
+  const groups = document.querySelectorAll('main > section .head, main > section .wrap > :not(.head), .close .wrap > *');
+  groups.forEach(el => {
+    if (el.getBoundingClientRect().top < innerHeight * 0.9) return;
+    el.classList.add('rise');
+    gsap.from(el, { y: 28, opacity: 0, duration: 0.8, ease: 'power3.out', clearProps: 'transform,opacity,willChange',
+      scrollTrigger: { trigger: el, start: 'top 88%', once: true }, onComplete: () => el.classList.remove('rise') });
+  });
+  gsap.from('.open-text > *', { y: 22, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08, clearProps: 'all' });
+}
+const host = document.getElementById('scene');
+function webgl() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
+if (host && !still && webgl()) {
+  const load = () => import('./vendor/scene.min.js')
+    .then(m => (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => m.start(host, { gsap, trigger: '#open' })))
+    .catch(() => {});
+  if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1500 }); else setTimeout(load, 300);
+}
 </script>
 </body>
 </html>
