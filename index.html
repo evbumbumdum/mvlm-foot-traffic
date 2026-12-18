@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog Writing for Home Service Companies | MVLM Foot Traffic Co.</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318262b'/%3E%3Crect x='7' y='17' width='18' height='7' fill='%23ffe07a'/%3E%3Cpath d='M8 9h16M8 14h11' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="description" content="Done-for-you blog posts for HVAC, plumbing, roofing and electrical companies. Flat monthly fee, month to month. First post free.">
+<style>
+  @font-face { font-family:"Instrument Sans"; font-weight:400 700; font-style:normal; font-display:swap; src:url("fonts/instrument-sans.woff2") format("woff2"); }
+  @font-face { font-family:"Newsreader"; font-weight:400; font-style:normal; font-display:swap; src:url("fonts/newsreader.woff2") format("woff2"); }
+
+  :root {
+    --canvas:#eef2ef; --sheet:#ffffff; --ink:#18262b; --ink-soft:#4d5b61; --hair:#d9e0dc;
+    --action:#b8431a; --action-press:#9c3712; --on-action:#ffffff; --mark:#ffe07a; --tint:#e3eae6;
+    --ease-out:cubic-bezier(0.23,1,0.32,1);
+    --sans:"Instrument Sans","Segoe UI",system-ui,sans-serif;
+    --serif:"Newsreader",Georgia,"Times New Roman",serif;
+    --ring:0 0 0 1px rgba(24,38,43,.06), 0 1px 2px rgba(24,38,43,.06), 0 12px 32px -12px rgba(24,38,43,.18);
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--canvas); color:var(--ink); font-family:var(--sans); font-size:18px; line-height:1.6; -webkit-font-smoothing:antialiased; }
+  ::selection { background:var(--mark); color:var(--ink); }
+  a { color:inherit; text-underline-offset:.18em; text-decoration-thickness:1px; }
+  :focus-visible { outline:2px solid var(--action); outline-offset:3px; border-radius:4px; }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 28px; }
+  h1,h2,h3 { text-wrap:balance; letter-spacing:-.02em; line-height:1.1; margin:0; }
+  p { margin:0; }
+
+  /* header */
+  .top { display:flex; align-items:center; justify-content:space-between; gap:20px; padding-block:22px; }
+  .brand { font-weight:700; letter-spacing:-.01em; text-decoration:none; white-space:nowrap; }
+  .btn { white-space:nowrap; }
+  .menu { display:flex; align-items:center; gap:26px; font-size:16px; }
+  .menu a { text-decoration:none; color:var(--ink-soft); }
+  .menu a:not(.btn) { transition:color 150ms ease; }
+
+  /* button */
+  .btn { display:inline-block; background:var(--action); color:var(--on-action); font-weight:600; font-size:17px; padding:13px 20px; border-radius:8px; text-decoration:none; border:0; cursor:pointer; font-family:inherit; transition:transform 160ms var(--ease-out), background-color 150ms ease; }
+  .btn:active { transform:scale(.97); background:var(--action-press); }
+  .menu .btn { padding:9px 15px; font-size:16px; color:var(--on-action); }
+
+  /* opening */
+  .open { padding-block:56px 34px; }
+  .open h1 { font-size:clamp(38px,6.2vw,76px); font-weight:650; max-width:15ch; }
+  .open p { font-size:clamp(19px,2vw,22px); color:var(--ink-soft); max-width:46ch; margin:22px 0 30px; }
+  mark { background:linear-gradient(var(--mark),var(--mark)) no-repeat 0 78%/100% 62%; color:inherit; padding:0 .08em; }
+
+  /* demonstration */
+  .demo { padding-block:26px 96px; }
+  .ask { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:22px; }
+  .ask span { color:var(--ink-soft); font-size:16px; margin-right:4px; }
+  .q { font:inherit; font-size:16px; color:var(--ink); background:transparent; border:1px solid #b9c4be; border-radius:999px; padding:9px 16px; cursor:pointer; transition:transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+  .q:active { transform:scale(.97); }
+  .q[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:#fff; }
+  .stage { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:44px; align-items:start; }
+  .sheet { background:var(--sheet); border-radius:10px; box-shadow:var(--ring); padding:clamp(26px,4.4vw,54px); }
+  .post { font-family:var(--serif); font-size:20px; line-height:1.62; transition:opacity 180ms ease; }
+  .post[data-swap] { opacity:0; }
+  .post .src { font-family:var(--sans); font-size:14px; color:var(--ink-soft); margin-bottom:16px; }
+  .post h3 { font-family:var(--sans); font-size:clamp(24px,3vw,34px); font-weight:650; margin-bottom:18px; }
+  .post p + p { margin-top:14px; }
+  .post mark { background-size:0% 62%; transition:background-size 520ms var(--ease-out); }
+  .post.inked mark { background-size:100% 62%; }
+  .post.inked mark:nth-of-type(2) { transition-delay:110ms; }
+  .post.inked mark:nth-of-type(3) { transition-delay:200ms; }
+  .post .more { font-family:var(--sans); font-size:16px; margin-top:22px; }
+  .notes { list-style:none; margin:6px 0 0; padding:0; font-size:16.5px; }
+  .notes li { padding:16px 0; border-top:1px solid var(--hair); color:var(--ink-soft); }
+  .notes li:last-child { border-bottom:1px solid var(--hair); }
+  .notes b { display:block; color:var(--ink); font-weight:600; margin-bottom:2px; }
+  .label { font-size:14px; color:var(--ink-soft); margin-top:14px; }
+
+  /* sections */
+  section { padding:0 0 104px; }
+  h2 { font-size:clamp(28px,3.6vw,44px); font-weight:650; max-width:20ch; }
+  .lede { color:var(--ink-soft); max-width:58ch; margin-top:14px; }
+  .head { margin-bottom:38px; }
+
+  /* what comes with a post */
+  .kit { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:56px; align-items:start; }
+  .kit dl { margin:0; background:var(--sheet); border-radius:10px; box-shadow:var(--ring); padding:10px 30px; font-size:16.5px; }
+  .kit dl div { display:grid; grid-template-columns:150px 1fr; gap:16px; padding:15px 0; border-top:1px solid var(--hair); }
+  .kit dl div:first-child { border-top:0; }
+  .kit dt { color:var(--ink-soft); }
+  .kit dd { margin:0; }
+
+  /* month */
+  .month { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-top:2px solid var(--ink); }
+  .month li { padding:20px 22px 0 0; }
+  .month b { display:block; font-size:15px; font-weight:600; color:var(--ink-soft); margin-bottom:8px; }
+  .month strong { display:block; font-size:20px; font-weight:650; letter-spacing:-.01em; line-height:1.25; margin-bottom:8px; }
+  .month p { font-size:16.5px; color:var(--ink-soft); }
+  .month .you strong::after { content:"You"; font-size:12.5px; font-weight:600; letter-spacing:0; background:var(--mark); padding:2px 7px; border-radius:4px; margin-left:8px; vertical-align:2px; }
+
+  /* pricing */
+  .tablewrap { overflow-x:auto; background:var(--sheet); border-radius:10px; box-shadow:var(--ring); }
+  table { border-collapse:collapse; width:100%; min-width:640px; font-size:17px; font-variant-numeric:tabular-nums; }
+  th,td { text-align:left; padding:15px 24px; border-top:1px solid var(--hair); vertical-align:top; }
+  thead th { border-top:0; padding-top:26px; padding-bottom:20px; font-weight:600; }
+  thead .amt { display:block; font-size:34px; font-weight:650; letter-spacing:-.02em; line-height:1.15; margin-top:4px; }
+  thead .amt small { font-size:15px; font-weight:400; color:var(--ink-soft); letter-spacing:0; }
+  tbody th { font-weight:400; color:var(--ink-soft); width:32%; }
+  .no { color:#8b979c; }
+  .terms { font-size:16px; color:var(--ink-soft); margin-top:18px; max-width:70ch; }
+
+  /* questions */
+  .qa { max-width:760px; }
+  details { border-top:1px solid #c6d0ca; }
+  details:last-child { border-bottom:1px solid #c6d0ca; }
+  summary { cursor:pointer; list-style:none; padding:19px 34px 19px 0; font-weight:600; font-size:19px; position:relative; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:""; position:absolute; right:6px; top:50%; width:9px; height:9px; border-right:2px solid var(--ink); border-bottom:2px solid var(--ink); transform:translateY(-70%) rotate(45deg); transition:transform 200ms var(--ease-out); }
+  details[open] summary::after { transform:translateY(-30%) rotate(225deg); }
+  details p { color:var(--ink-soft); padding:0 0 22px; max-width:64ch; }
+
+  /* samples */
+  .reads { list-style:none; margin:0; padding:0; border-top:2px solid var(--ink); }
+  .reads a { display:grid; grid-template-columns:1fr auto; gap:20px; align-items:baseline; padding:22px 0; border-bottom:1px solid #c6d0ca; text-decoration:none; }
+  .reads span { font-family:var(--serif); font-size:clamp(21px,2.4vw,28px); line-height:1.25; }
+  .reads em { font-style:normal; font-size:15.5px; color:var(--ink-soft); white-space:nowrap; }
+
+  /* close */
+  .close { background:var(--ink); color:#fff; padding:84px 0; }
+  .close h2 { max-width:17ch; }
+  .close p { color:#bcc8cc; max-width:50ch; margin:16px 0 28px; }
+  .close .addr { font-size:16px; margin-top:16px; color:#bcc8cc; }
+  footer { background:var(--ink); color:#93a2a7; font-size:15px; padding:0 0 34px; }
+  footer .wrap { border-top:1px solid #33444a; padding-top:22px; }
+
+  @media (hover:hover) and (pointer:fine) {
+    .btn:hover { background:var(--action-press); }
+    .menu a:not(.btn):hover { color:var(--ink); }
+    .q:hover { border-color:var(--ink); }
+    .reads a:hover span { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.16em; }
+  }
+  @media (max-width:860px) {
+    .stage, .kit { grid-template-columns:1fr; gap:30px; }
+    .month { grid-template-columns:1fr 1fr; row-gap:26px; }
+    section { padding-bottom:76px; }
+  }
+  @media (max-width:640px) {
+    table { min-width:0; display:block; font-size:16px; }
+    thead, tbody { display:block; }
+    tr { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+    thead td { display:none; }
+    th, td { padding:12px 14px; }
+    thead th { padding-top:20px; padding-bottom:16px; }
+    thead .amt { font-size:23px; }
+    thead .amt small { display:block; font-size:14px; }
+    tbody th { grid-column:1/-1; width:auto; padding-bottom:0; }
+    tbody td { border-top:0; padding-top:4px; }
+  }
+  @media (max-width:560px) {
+    body { font-size:17px; }
+    .menu a:not(.btn) { display:none; }
+    .month { grid-template-columns:1fr; }
+    .kit dl { padding:6px 20px; }
+    .kit dl div { grid-template-columns:1fr; gap:2px; }
+    .reads a { grid-template-columns:1fr; gap:4px; }
+    .post { font-size:18.5px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+    .post mark { transition:none; background-size:100% 62%; }
+    .btn, .q { transition:background-color 150ms ease, color 150ms ease, border-color 150ms ease; }
+    .btn:active, .q:active { transform:none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="brand" href="#top">MVLM Foot Traffic Co.</a>
+  <nav class="menu" aria-label="Main">
+    <a href="#month">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#samples">Samples</a>
+    <a class="btn" href="mailto:mvlm.foot.traffic.co@gmail.com?subject=Free%20blog%20post">Get a free post</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<div class="wrap open">
+  <h1>Blog posts for HVAC and plumbing companies, <mark>written for you</mark> every month.</h1>
+  <p>Ready-to-publish posts that answer what people in your town search before they call a contractor. Flat monthly fee, no contract, and the first post is free.</p>
+  <a class="btn" href="mailto:mvlm.foot.traffic.co@gmail.com?subject=Free%20blog%20post">Get a free post</a>
+</div>
+
+<div class="wrap demo">
+  <div class="ask" role="group" aria-label="Choose a sample search">
+    <span>Someone searches:</span>
+    <button class="q" type="button" aria-pressed="true" data-post="heat">heat pump cost boise</button>
+    <button class="q" type="button" aria-pressed="false" data-post="water">water heater popping noise</button>
+  </div>
+  <div class="stage">
+    <article class="sheet post" id="post" aria-live="polite"></article>
+    <div>
+      <ul class="notes" id="notes"></ul>
+      <p class="label">Sample posts written for example companies. Highlights added here to show what each part does.</p>
+    </div>
+  </div>
+</div>
+
+<section id="kit">
+  <div class="wrap kit">
+    <div class="head">
+      <h2>Each post arrives ready to publish.</h2>
+      <p class="lede">You get the article and the search details that go with it, so nobody on your side has to work them out. This is the set delivered with the heat pump sample.</p>
+    </div>
+    <dl>
+      <div><dt>Page title</dt><dd>Heat Pump Installation Cost in Boise, ID (2026)</dd></div>
+      <div><dt>Description</dt><dd>Typical 2026 heat pump install costs in Boise: ducted vs. ductless prices, what changes the quote, and which rebates still apply.</dd></div>
+      <div><dt>Main search</dt><dd>heat pump cost Boise</dd></div>
+      <div><dt>Related searches</dt><dd>heat pump installation Boise, ductless mini split cost Idaho, Idaho Power heat pump rebate</dd></div>
+      <div><dt>Page address</dt><dd>/blog/heat-pump-installation-cost-boise</dd></div>
+      <div><dt>Links to add</dt><dd>Heat pump service page, ductless service page, estimate page</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="month">
+  <div class="wrap">
+    <div class="head">
+      <h2>A month takes about 20 minutes of your time.</h2>
+      <p class="lede">You fill in one short questionnaire at the start. After that, two steps each month need you.</p>
+    </div>
+    <ol class="month">
+      <li class="you"><b>Week 1</b><strong>Topics</strong><p>We send a short list based on what people in your area search for. You pick.</p></li>
+      <li><b>Week 2</b><strong>Writing</strong><p>Each post is drafted, fact-checked and edited by a person.</p></li>
+      <li class="you"><b>Week 3</b><strong>Your review</strong><p>You read the drafts. One round of changes is included.</p></li>
+      <li><b>Week 4</b><strong>Published</strong><p>Posts go live on your site, or we send the files. A report follows.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="head">
+      <h2>Pricing</h2>
+      <p class="lede">A flat fee each month, paid in advance. Cancel with 30 days' notice.</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <td></td>
+            <th scope="col">Starter<span class="amt">$450 <small>a month</small></span></th>
+            <th scope="col">Standard<span class="amt">$850 <small>a month</small></span></th>
+            <th scope="col">Growth<span class="amt">$1,600 <small>a month</small></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Posts each month</th><td>2</td><td>4</td><td>8</td></tr>
+          <tr><th scope="row">Length</th><td>About 1,000 words</td><td>About 1,200 words</td><td>About 1,200 words</td></tr>
+          <tr><th scope="row">Topic research and search details</th><td>Included</td><td>Included</td><td>Included</td></tr>
+          <tr><th scope="row">One round of changes</th><td>Included</td><td>Included</td><td>Included</td></tr>
+          <tr><th scope="row">Published to your site</th><td class="no">Files sent to you</td><td>Included</td><td>Included</td></tr>
+          <tr><th scope="row">Monthly report</th><td class="no">Not included</td><td>Included</td><td>Included</td></tr>
+          <tr><th scope="row">Older posts refreshed</th><td class="no">Not included</td><td class="no">Not included</td><td>2 a month</td></tr>
+          <tr><th scope="row">Google Business Profile post</th><td class="no">Not included</td><td class="no">Not included</td><td>One per article</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="terms">The first three clients get 25% off for their first three months. Every plan starts with one free post, which is yours to keep whether or not you sign up.</p>
+  </div>
+</section>
+
+<section id="questions">
+  <div class="wrap">
+    <div class="head"><h2>Straight answers</h2></div>
+    <div class="qa">
+      <details><summary>Will this get me to the top of Google?</summary><p>Nobody can promise rankings, and you should be careful with anyone who does. What we promise is useful, accurate posts on topics your customers search for, delivered on schedule.</p></details>
+      <details><summary>Do you use AI?</summary><p>AI tools help with research and first drafts. Every post is then fact-checked, rewritten and edited by a person, and you approve it before it goes live.</p></details>
+      <details><summary>Who owns the posts?</summary><p>You do, once the month is paid for. If you cancel, everything stays on your site.</p></details>
+      <details><summary>Is there a contract?</summary><p>No long-term contract. It runs month to month, with 30 days' notice to cancel.</p></details>
+      <details><summary>What about prices and technical claims in a post?</summary><p>Prices are given as typical ranges and checked against current sources. You confirm them, and anything specific to your company, before a post is published.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="samples">
+  <div class="wrap">
+    <div class="head">
+      <h2>Read two full posts</h2>
+      <p class="lede">Both were written for example companies to show the style.</p>
+    </div>
+    <ul class="reads">
+      <li><a href="sample-1.html"><span>How Much Does a Heat Pump Cost to Install in Boise in 2026?</span><em>Cost guide, HVAC</em></a></li>
+      <li><a href="sample-2.html"><span>Why Is My Water Heater Making a Popping Noise? Causes and What to Do</span><em>Troubleshooting, plumbing</em></a></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<div class="close">
+  <div class="wrap">
+    <h2>See one post for your company before you decide.</h2>
+    <p>Email your website address. We'll pick a topic your customers search for and write the post, free.</p>
+    <a class="btn" href="mailto:mvlm.foot.traffic.co@gmail.com?subject=Free%20blog%20post">Email for a free post</a>
+    <p class="addr">mvlm.foot.traffic.co@gmail.com</p>
+  </div>
+</div>
+<footer><div class="wrap">&copy; 2026 MVLM Foot Traffic Co. Blog writing for home service companies.</div></footer>
+
+<script>
+(function () {
+  var posts = {
+    heat: {
+      src: 'Written for "Example Heating & Air", Boise, Idaho',
+      title: 'How Much Does a Heat Pump Cost to Install in Boise in 2026?',
+      body: [
+        'Most Boise homeowners should expect to pay <mark>roughly $7,500 to $15,000</mark> to replace a ducted system with a heat pump. A single-zone ductless mini split usually lands between $4,500 and $8,500.',
+        'Your final number depends mostly on <mark>your ductwork, your electrical panel, and how many rooms</mark> the system has to serve.',
+        'Locally, <mark>Idaho Power offers a rebate of $800</mark> for a qualifying ducted heat pump. The catch is what you are replacing.'
+      ],
+      href: 'sample-1.html',
+      notes: [
+        ['The answer comes first', 'A price range in the opening lines, so the reader and the search engine both get it at once.'],
+        ['It says what changes the price', 'The three things a homeowner can check before they call for a quote.'],
+        ['It is about one place', 'A local utility rebate that a general article about heat pumps would never mention.']
+      ]
+    },
+    water: {
+      src: 'Written for "Example Plumbing Co.", Knoxville, Tennessee',
+      title: 'Why Is My Water Heater Making a Popping Noise?',
+      body: [
+        'A popping or crackling noise from your water heater is most often caused by <mark>sediment on the bottom of the tank</mark>. Water trapped under the mineral layer heats up, boils, and bursts through it.',
+        '<mark>Flushing the tank usually fixes it</mark>, and it is rarely an emergency. If the noise comes with leaks, rust-colored water, or a hot water shortage, call a plumber.',
+        'Knoxville Utilities Board draws its water from the Tennessee River and <mark>describes it as moderately hard</mark>, which is enough for scale to build up over several years.'
+      ],
+      href: 'sample-2.html',
+      notes: [
+        ['The cause comes first', 'The reader learns what the noise is before anything else.'],
+        ['It says what to do', 'The fix, and the signs that mean it is time to call a plumber.'],
+        ['It is about one place', 'Local water hardness explains why this happens in Knoxville homes.']
+      ]
+    }
+  };
+  var post = document.getElementById('post');
+  var notes = document.getElementById('notes');
+  var buttons = document.querySelectorAll('.q');
+  var timer;
+
+  function fill(key) {
+    var p = posts[key];
+    post.classList.remove('inked');
+    post.innerHTML = '<p class="src">' + p.src + '</p><h3>' + p.title + '</h3>' +
+      p.body.map(function (t) { return '<p>' + t + '</p>'; }).join('') +
+      '<p class="more"><a href="' + p.href + '">Read the full post</a></p>';
+    notes.innerHTML = p.notes.map(function (n) { return '<li><b>' + n[0] + '</b>' + n[1] + '</li>'; }).join('');
+    post.removeAttribute('data-swap');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { post.classList.add('inked'); }); });
+  }
+
+  function show(key, instant) {
+    clearTimeout(timer);
+    if (instant) { fill(key); return; }
+    post.setAttribute('data-swap', '');
+    timer = setTimeout(function () { fill(key); }, 180);
+  }
+
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      buttons.forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+      show(b.dataset.post, false);
+    });
+  });
+  show('heat', true);
+})();
+</script>
+</body>
+</html>
