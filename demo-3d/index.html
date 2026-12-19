@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Example Auto Repair | Demo site with an interactive car</title>
+<meta name="description" content="Demo page for an example auto repair shop: pick a service and see the part of the car it covers.">
+<meta name="robots" content="noindex">
+<style>
+  @font-face { font-family:"Instrument Sans"; font-weight:400 700; font-style:normal; font-display:swap; src:url("fonts/instrument-sans.woff2") format("woff2"); }
+  :root {
+    --paper:#f3efe6; --card:#fffdf8; --ink:#15191d; --soft:#55606a; --line:#dcd5c5;
+    --brand:#c2321d; --brand-press:#a32814; --night:#0e1317; --night-2:#161d23; --sky:#9fd4ff; --hot:#ffb020;
+    --ease:cubic-bezier(0.23,1,0.32,1);
+    --shadow:0 0 0 1px rgba(21,25,29,.06), 0 1px 2px rgba(21,25,29,.06), 0 16px 36px -16px rgba(21,25,29,.22);
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; scroll-padding-top:84px; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:"Instrument Sans","Segoe UI",system-ui,sans-serif; font-size:18px; line-height:1.55; -webkit-font-smoothing:antialiased; }
+  h1,h2,h3,p,ul,dl,dd { margin:0; }
+  h1,h2,h3 { letter-spacing:-.02em; line-height:1.08; text-wrap:balance; }
+  a { color:inherit; }
+  :focus-visible { outline:2px solid var(--brand); outline-offset:3px; border-radius:4px; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 28px; }
+
+  .demo-note { background:var(--ink); color:#cfd6dc; font-size:14.5px; text-align:center; padding:8px 16px; }
+  .demo-note b { color:#fff; font-weight:600; }
+
+  .bar { position:sticky; top:0; z-index:20; background:rgba(243,239,230,.82); -webkit-backdrop-filter:saturate(1.4) blur(14px); backdrop-filter:saturate(1.4) blur(14px); border-bottom:1px solid var(--line); }
+  .bar .wrap { display:flex; align-items:center; justify-content:space-between; gap:18px; padding-block:12px; }
+  .name { font-weight:700; font-size:19px; text-decoration:none; white-space:nowrap; display:flex; align-items:center; gap:10px; }
+  .name i { width:26px; height:26px; border-radius:7px; background:var(--brand); display:grid; place-items:center; }
+  .name i::after { content:""; width:10px; height:10px; border:3px solid #fff; border-radius:50%; }
+  .nav { display:flex; align-items:center; gap:24px; font-size:16px; }
+  .nav a:not(.btn) { text-decoration:none; color:var(--soft); }
+  .btn { display:inline-flex; align-items:center; gap:8px; background:var(--brand); color:#fff; font:inherit; font-weight:600; font-size:17px; padding:13px 20px; border-radius:9px; text-decoration:none; border:0; cursor:pointer; white-space:nowrap; transition:transform 160ms var(--ease), background-color 150ms ease; }
+  .btn:active { transform:scale(.97); }
+  .btn.ghost { background:transparent; color:var(--ink); box-shadow:inset 0 0 0 1.5px var(--ink); }
+  .nav .btn { padding:9px 15px; font-size:16px; gap:5px; }
+
+  /* opening */
+  .hero { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:40px; align-items:center; padding-block:64px 80px; }
+  .eyebrow { font-size:15px; font-weight:600; color:var(--brand); margin-bottom:16px; }
+  .hero h1 { font-size:clamp(38px,5.4vw,68px); font-weight:680; max-width:13ch; }
+  .hero .sub { font-size:clamp(19px,2vw,22px); color:var(--soft); max-width:44ch; margin:22px 0 28px; }
+  .cta { display:flex; flex-wrap:wrap; gap:12px; }
+  .proof { list-style:none; padding:0; display:flex; flex-wrap:wrap; gap:8px 22px; margin-top:28px; font-size:16px; color:var(--soft); }
+  .proof li::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--brand); margin-right:9px; vertical-align:2px; }
+
+  /* layered depth art: a work order floating over rings */
+  .depth { position:relative; aspect-ratio:1/1; max-width:460px; width:100%; justify-self:center; perspective:1100px; }
+  .depth > * { position:absolute; will-change:transform; transition:transform 500ms var(--ease); }
+  .ring-a { inset:4%; border-radius:50%; border:1.5px solid var(--line); }
+  .ring-b { inset:17%; border-radius:50%; border:1.5px dashed #cfc6b2; }
+  .blob { left:8%; bottom:10%; width:42%; aspect-ratio:1; border-radius:50%; background:var(--brand); opacity:.92; }
+  .order { left:20%; top:13%; width:62%; background:var(--card); border-radius:14px; box-shadow:var(--shadow); padding:22px 22px 18px; transform:rotate(-4deg); }
+  .order small { display:block; font-size:13px; color:var(--soft); margin-bottom:4px; }
+  .order b { display:block; font-size:19px; letter-spacing:-.01em; margin-bottom:12px; }
+  .order ul { list-style:none; padding:0; font-size:15.5px; }
+  .order li { display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--line); }
+  .order li::before { content:""; flex:none; width:18px; height:18px; border-radius:50%; background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center/12px no-repeat; }
+  .order li.todo::before { background:transparent; box-shadow:inset 0 0 0 1.5px #b9b09b; }
+  .tag { right:6%; bottom:16%; background:var(--ink); color:#fff; border-radius:12px; padding:12px 16px; font-size:15px; box-shadow:var(--shadow); transform:rotate(5deg); }
+  .tag b { display:block; font-size:22px; letter-spacing:-.01em; }
+
+  /* services with the see-through car */
+  .xray { background:var(--night); color:#e8eef2; padding:88px 0 96px; }
+  .xray h2 { font-size:clamp(30px,3.8vw,46px); font-weight:660; }
+  .xray .lede { color:#a9b6c0; max-width:54ch; margin-top:14px; }
+  .bench { display:grid; grid-template-columns:230px minmax(0,1fr); gap:28px; margin-top:40px; align-items:start; }
+  .picks { display:flex; flex-direction:column; gap:8px; }
+  .pick { font:inherit; font-size:17px; font-weight:600; text-align:left; color:#d5dee5; background:var(--night-2); border:1px solid #26313a; border-radius:10px; padding:13px 16px; cursor:pointer; display:flex; align-items:center; gap:12px; transition:background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 160ms var(--ease); }
+  .pick::before { content:""; width:9px; height:9px; border-radius:50%; background:#3b4853; flex:none; transition:background-color 150ms ease, box-shadow 150ms ease; }
+  .pick:active { transform:scale(.98); }
+  .pick[aria-pressed="true"] { background:#221c10; border-color:var(--hot); color:#fff; }
+  .pick[aria-pressed="true"]::before { background:var(--hot); box-shadow:0 0 0 4px rgba(255,176,32,.2); }
+  .view { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:0; background:var(--night-2); border:1px solid #26313a; border-radius:16px; overflow:hidden; min-height:440px; }
+  .stage { position:relative; min-height:380px; background:radial-gradient(ellipse at 50% 60%, #1c2730 0%, var(--night-2) 70%); }
+  .stage canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .stage .wait { position:absolute; inset:0; display:grid; place-items:center; color:#6f7e8a; font-size:15px; }
+  .stage.is-live .wait { display:none; }
+  .stage .hint { position:absolute; left:16px; bottom:12px; font-size:13.5px; color:#7f8e9a; pointer-events:none; opacity:0; transition:opacity 300ms ease; }
+  .stage.is-live .hint { opacity:1; }
+  .xray.no3d .stage { display:none; }
+  .xray.no3d .view { grid-template-columns:1fr; min-height:0; }
+  .jobs { padding:30px 30px 28px; border-left:1px solid #26313a; }
+  .xray.no3d .jobs { border-left:0; }
+  .job h3 { font-size:25px; font-weight:650; margin-bottom:10px; }
+  .job p { color:#b4c0c9; font-size:16.5px; }
+  .job dl { margin-top:18px; font-size:16px; }
+  .job dt { color:#8696a2; font-size:13.5px; font-weight:600; letter-spacing:.02em; margin-top:14px; }
+  .job dd { color:#e1e8ed; }
+  .job .btn { margin-top:22px; }
+  .job + .job { margin-top:34px; padding-top:30px; border-top:1px solid #26313a; }
+  .js .job { display:none; margin:0; padding:0; border:0; }
+  .js .job.on { display:block; animation:jobin 320ms var(--ease); }
+  @keyframes jobin { from { opacity:0; transform:translateY(8px); } }
+  .js .job[data-key="all"] { color:#b4c0c9; }
+
+  /* why us */
+  .why { padding:96px 0; }
+  .why h2, .visit h2 { font-size:clamp(28px,3.4vw,42px); font-weight:660; max-width:18ch; }
+  .cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; margin-top:36px; perspective:1200px; }
+  .tile { background:var(--card); border-radius:14px; box-shadow:var(--shadow); padding:28px; transition:transform 260ms var(--ease); transform-style:preserve-3d; }
+  .tile b { display:block; font-size:21px; letter-spacing:-.01em; margin-bottom:8px; }
+  .tile p { color:var(--soft); font-size:16.5px; }
+  .tile i { display:grid; place-items:center; width:42px; height:42px; border-radius:11px; background:var(--ink); color:#fff; font-style:normal; font-weight:700; margin-bottom:18px; transform:translateZ(24px); }
+
+  /* visit */
+  .visit { padding:0 0 96px; }
+  .visit .grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:40px; margin-top:32px; }
+  .hours { background:var(--card); border-radius:14px; box-shadow:var(--shadow); padding:10px 26px; font-size:17px; font-variant-numeric:tabular-nums; }
+  .hours div { display:flex; justify-content:space-between; padding:13px 0; border-top:1px solid var(--line); }
+  .hours div:first-child { border-top:0; }
+  .hours dt { color:var(--soft); }
+  .where p { color:var(--soft); margin-top:10px; }
+  .where .big { font-size:clamp(28px,3.2vw,40px); font-weight:680; letter-spacing:-.02em; color:var(--ink); text-decoration:none; display:inline-block; margin-top:6px; }
+  .where .cta { margin-top:24px; }
+  footer { border-top:1px solid var(--line); padding:26px 0 40px; font-size:15px; color:var(--soft); }
+
+  @media (hover:hover) and (pointer:fine) {
+    .btn:hover { background:var(--brand-press); }
+    .btn.ghost:hover { background:var(--ink); color:#fff; }
+    .pick:hover { border-color:#4a5964; color:#fff; }
+    .nav a:not(.btn):hover { color:var(--ink); }
+  }
+  @media (max-width:900px) {
+    .hero { grid-template-columns:1fr; padding-block:44px 60px; }
+    .depth { max-width:340px; order:2; }
+    .bench { grid-template-columns:1fr; gap:16px; }
+    .picks { flex-direction:row; overflow-x:auto; padding-bottom:6px; margin:0 -28px; padding-inline:28px; scrollbar-width:none; }
+    .picks::-webkit-scrollbar { display:none; }
+    .pick { flex:none; padding:10px 14px; font-size:16px; }
+    .view { grid-template-columns:1fr; }
+    .stage { min-height:0; height:300px; }
+    .jobs { border-left:0; border-top:1px solid #26313a; padding:24px 22px; }
+    .cards { grid-template-columns:1fr; }
+    .visit .grid { grid-template-columns:1fr; }
+    .xray { padding:64px 0 72px; }
+    .why { padding:68px 0; }
+  }
+  @media (max-width:560px) {
+    body { font-size:17px; }
+    .nav a:not(.btn) { display:none; }
+    .nav .btn span { display:none; }
+    .name { font-size:17px; }
+    .wrap { padding:0 20px; }
+    .picks { margin:0 -20px; padding-inline:20px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+    .depth > *, .tile, .btn, .pick { transition:none; }
+    .js .job.on { animation:none; }
+  }
+</style>
+<noscript><style>.stage { display:none; } .view { grid-template-columns:1fr !important; min-height:0 !important; } .jobs { border-left:0 !important; } .picks { display:none !important; } .bench { grid-template-columns:1fr !important; }</style></noscript>
+</head>
+<body>
+
+<p class="demo-note"><b>Demo page</b> made by MVLM Foot Traffic Co. "Example Auto Repair" is not a real business.</p>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="name" href="#top"><i aria-hidden="true"></i>Example Auto Repair</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#services">Services</a>
+      <a href="#why">Why us</a>
+      <a href="#visit">Hours</a>
+      <a class="btn" href="tel:+15550100142" aria-label="Call (555) 010-0142">Call<span> (555) 010-0142</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<div class="wrap hero">
+  <div>
+    <p class="eyebrow">Independent shop in Your Town</p>
+    <h1>Honest car repair, explained before we start.</h1>
+    <p class="sub">We show you what is wrong, tell you what it will take to fix, and give you the price in writing before any work begins.</p>
+    <div class="cta">
+      <a class="btn" href="tel:+15550100142">Call (555) 010-0142</a>
+      <a class="btn ghost" href="#services">See what each job involves</a>
+    </div>
+    <ul class="proof">
+      <li>Written estimate first</li>
+      <li>12-month warranty</li>
+      <li>Open Saturdays</li>
+    </ul>
+  </div>
+  <div class="depth" id="depth" aria-hidden="true">
+    <div class="ring-a" data-depth="6"></div>
+    <div class="ring-b" data-depth="12"></div>
+    <div class="blob" data-depth="20"></div>
+    <div class="order" data-depth="34" data-rot="-4">
+      <small>Work order</small>
+      <b>Front brakes</b>
+      <ul>
+        <li>Inspected and measured</li>
+        <li>Written estimate sent</li>
+        <li>You approved it</li>
+        <li class="todo">Repair and road test</li>
+      </ul>
+    </div>
+    <div class="tag" data-depth="52" data-rot="5">Ready by<b>4:30 PM</b></div>
+  </div>
+</div>
+
+<section class="xray" id="services">
+  <div class="wrap">
+    <h2>Pick a job. See the part.</h2>
+    <p class="lede">Choose a service and the car shows you what we work on. Drag the car to turn it.</p>
+
+    <div class="bench">
+      <div class="picks" id="picks" role="group" aria-label="Choose a service">
+        <button class="pick" type="button" aria-pressed="false" data-key="brakes">Brakes</button>
+        <button class="pick" type="button" aria-pressed="false" data-key="oil">Oil change</button>
+        <button class="pick" type="button" aria-pressed="false" data-key="tires">Tires and alignment</button>
+        <button class="pick" type="button" aria-pressed="false" data-key="battery">Battery and charging</button>
+        <button class="pick" type="button" aria-pressed="false" data-key="engine">Check-engine light</button>
+        <button class="pick" type="button" aria-pressed="false" data-key="ac">Air conditioning</button>
+        <button class="pick" type="button" aria-pressed="false" data-key="exhaust">Exhaust</button>
+      </div>
+
+      <div class="view">
+        <div class="stage" id="stage">
+          <p class="wait">Loading the car...</p>
+          <p class="hint">Drag to turn</p>
+        </div>
+        <div class="jobs" id="jobs" aria-live="polite">
+          <article class="job on" data-key="all">
+            <h3>Seven jobs we do every week</h3>
+            <p>Pick one from the list to see where it is on the car, what we check, and how long it usually takes.</p>
+          </article>
+          <article class="job" data-key="brakes">
+            <h3>Brakes</h3>
+            <p>Pads, rotors and calipers at each wheel. We measure what is left and show you before we replace anything.</p>
+            <dl><dt>WE CHECK</dt><dd>Pad thickness, rotor surface, calipers, brake fluid</dd><dt>SIGNS YOU NEED IT</dt><dd>Squealing or grinding, a soft pedal, the car pulling to one side</dd><dt>USUAL TIME</dt><dd>1 to 2 hours per axle</dd></dl>
+            <a class="btn" href="tel:+15550100142">Book a brake check</a>
+          </article>
+          <article class="job" data-key="oil">
+            <h3>Oil change</h3>
+            <p>Old oil drained from the pan under the engine, a new filter, and fresh oil to the maker's spec.</p>
+            <dl><dt>WE CHECK</dt><dd>Oil level and condition, filter, leaks, other fluid levels</dd><dt>SIGNS YOU NEED IT</dt><dd>Oil light on, past the mileage on your sticker, dark or gritty oil</dd><dt>USUAL TIME</dt><dd>30 to 45 minutes</dd></dl>
+            <a class="btn" href="tel:+15550100142">Book an oil change</a>
+          </article>
+          <article class="job" data-key="tires">
+            <h3>Tires and alignment</h3>
+            <p>Rotation, balancing, new tires and alignment so the car tracks straight and the tires wear evenly.</p>
+            <dl><dt>WE CHECK</dt><dd>Tread depth, pressure, wear pattern, alignment angles</dd><dt>SIGNS YOU NEED IT</dt><dd>Uneven wear, steering wheel off-center, vibration at speed</dd><dt>USUAL TIME</dt><dd>45 to 90 minutes</dd></dl>
+            <a class="btn" href="tel:+15550100142">Book a tire check</a>
+          </article>
+          <article class="job" data-key="battery">
+            <h3>Battery and charging</h3>
+            <p>The battery, its terminals and the alternator that keeps it charged while you drive.</p>
+            <dl><dt>WE CHECK</dt><dd>Battery health, charging output, terminals and cables</dd><dt>SIGNS YOU NEED IT</dt><dd>Slow starts, dim lights, battery light on the dash</dd><dt>USUAL TIME</dt><dd>About 30 minutes to test</dd></dl>
+            <a class="btn" href="tel:+15550100142">Book a battery test</a>
+          </article>
+          <article class="job" data-key="engine">
+            <h3>Check-engine light</h3>
+            <p>We read the codes, test the parts they point to, and explain the cause in plain words before quoting a fix.</p>
+            <dl><dt>WE CHECK</dt><dd>Stored codes, sensors, spark and fuel, vacuum leaks</dd><dt>SIGNS YOU NEED IT</dt><dd>Light on or flashing, rough idle, worse fuel mileage</dd><dt>USUAL TIME</dt><dd>About 1 hour to diagnose</dd></dl>
+            <a class="btn" href="tel:+15550100142">Book a diagnosis</a>
+          </article>
+          <article class="job" data-key="ac">
+            <h3>Air conditioning</h3>
+            <p>The compressor, the condenser at the front of the car, and the lines that carry cold air to the cabin.</p>
+            <dl><dt>WE CHECK</dt><dd>System pressure, leaks, compressor, cabin air filter</dd><dt>SIGNS YOU NEED IT</dt><dd>Warm air, weak airflow, a musty smell</dd><dt>USUAL TIME</dt><dd>About 1 hour to inspect</dd></dl>
+            <a class="btn" href="tel:+15550100142">Book an A/C check</a>
+          </article>
+          <article class="job" data-key="exhaust">
+            <h3>Exhaust</h3>
+            <p>The pipes, catalytic converter and muffler that run under the car from the engine to the back bumper.</p>
+            <dl><dt>WE CHECK</dt><dd>Pipes and hangers, converter, muffler, leaks</dd><dt>SIGNS YOU NEED IT</dt><dd>Louder than usual, rattling underneath, exhaust smell</dd><dt>USUAL TIME</dt><dd>30 to 60 minutes to inspect</dd></dl>
+            <a class="btn" href="tel:+15550100142">Book an exhaust check</a>
+          </article>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="why" id="why">
+  <div class="wrap">
+    <h2>Why people keep coming back</h2>
+    <div class="cards">
+      <div class="tile" data-tilt><i>1</i><b>You see it first</b><p>We show you the worn part or a photo of it, so you are never taking our word for it.</p></div>
+      <div class="tile" data-tilt><i>2</i><b>The price is in writing</b><p>You get a written estimate and nothing starts until you say yes.</p></div>
+      <div class="tile" data-tilt><i>3</i><b>The work is covered</b><p>Repairs carry a 12-month warranty on parts and labor.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="visit" id="visit">
+  <div class="wrap">
+    <h2>Hours and location</h2>
+    <div class="grid">
+      <dl class="hours">
+        <div><dt>Monday to Friday</dt><dd>7:30 AM to 5:30 PM</dd></div>
+        <div><dt>Saturday</dt><dd>8:00 AM to 1:00 PM</dd></div>
+        <div><dt>Sunday</dt><dd>Closed</dd></div>
+      </dl>
+      <div class="where">
+        <p>Call or stop by</p>
+        <a class="big" href="tel:+15550100142">(555) 010-0142</a>
+        <p>123 Example Street, Your Town</p>
+        <div class="cta">
+          <a class="btn" href="tel:+15550100142">Call the shop</a>
+          <a class="btn ghost" href="#services">See services</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">&copy; 2026 Example Auto Repair. Demo page made by MVLM Foot Traffic Co. to show what a shop site can do.</div></footer>
+
+<script type="module">
+// The page is complete without any of this: every service is written out in the HTML.
+// JavaScript turns the list into a picker, and the 3D car loads only when the section is near.
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+const sec = document.getElementById('services'), stage = document.getElementById('stage');
+const picks = [...document.querySelectorAll('.pick')], jobs = [...document.querySelectorAll('.job')];
+let car = null, chosen = 'all';
+document.documentElement.classList.add('js');
+
+function choose(key) {
+  chosen = chosen === key ? 'all' : key;
+  picks.forEach(p => p.setAttribute('aria-pressed', String(p.dataset.key === chosen)));
+  jobs.forEach(j => j.classList.toggle('on', j.dataset.key === chosen));
+  if (car) car.select(chosen);
+}
+picks.forEach(p => p.addEventListener('click', () => choose(p.dataset.key)));
+
+function webgl() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
+if (!webgl()) sec.classList.add('no3d');
+else {
+  const io = new IntersectionObserver(es => {
+    if (!es[0].isIntersecting) return;
+    io.disconnect();
+    import('./car.min.js').then(m => { car = m.start(stage, { still }); car.select(chosen); }).catch(() => sec.classList.add('no3d'));
+  }, { rootMargin: '500px 0px' });
+  io.observe(sec);
+}
+
+if (fine && !still) {
+  // layered depth in the opening: each layer shifts a little with the mouse, nearer layers more
+  const depth = document.getElementById('depth'), layers = [...depth.children];
+  addEventListener('pointermove', e => {
+    const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
+    layers.forEach(l => { const d = +l.dataset.depth, r = l.dataset.rot || 0; l.style.transform = `translate3d(${(-nx * d).toFixed(1)}px,${(-ny * d).toFixed(1)}px,0) rotate(${r}deg)`; });
+  }, { passive: true });
+  // tilt cards
+  document.querySelectorAll('[data-tilt]').forEach(t => {
+    t.addEventListener('pointermove', e => { const r = t.getBoundingClientRect(); const nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5; t.style.transform = `rotateX(${(-ny * 8).toFixed(2)}deg) rotateY(${(nx * 9).toFixed(2)}deg)`; });
+    t.addEventListener('pointerleave', () => { t.style.transform = ''; });
+  });
+}
+</script>
+</body>
+</html>
