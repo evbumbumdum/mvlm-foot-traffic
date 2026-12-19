@@ -408,9 +408,9 @@
       <p>Tell us your website. We'll pick a topic your customers search for, write the post, and email it to you, free.</p>
       <p class="addr">Prefer email? mvlm.foot.traffic.co@gmail.com</p>
     </div>
-    <form class="req" id="req" action="https://formsubmit.co/mvlm.foot.traffic.co@gmail.com" method="POST" novalidate>
-      <input type="hidden" name="_subject" value="Free blog post request">
-      <input type="hidden" name="_template" value="table">
+    <form class="req" id="req" action="https://api.web3forms.com/submit" method="POST" novalidate>
+      <input type="hidden" name="access_key" value="ef5671bb-1f56-44c8-b9fc-3f4d584d515e">
+      <input type="hidden" name="subject" value="Free blog post request">
       <input type="text" name="_honey" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
       <label for="f-site">Your shop's website</label>
       <input id="f-site" name="website" type="text" inputmode="url" autocomplete="url" placeholder="yourshop.com" required>
@@ -510,10 +510,10 @@
     // Give the form service 12 seconds. If it fails or stalls, offer a ready-made email instead.
     var note = f.note.value.trim(), stop = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (stop) stop.abort(); }, 12000);
-    fetch('https://formsubmit.co/ajax/mvlm.foot.traffic.co@gmail.com', {
+    fetch('https://api.web3forms.com/submit', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       signal: stop ? stop.signal : undefined,
-      body: JSON.stringify({ _subject: 'Free blog post request', _template: 'table', website: site, email: mail, note: note })
+      body: JSON.stringify({ access_key: 'ef5671bb-1f56-44c8-b9fc-3f4d584d515e', subject: 'Free blog post request', from_name: 'MVLM website form', website: site, email: mail, note: note })
     }).then(function (r) { return r.json().then(function (d) { if (!r.ok || String(d.success) === 'false') throw 0; }); })
       .then(function () { clearTimeout(timer); f.classList.add('done'); msg.textContent = 'Got it. Your free post will arrive by email within a few days.'; })
       .catch(function () {
