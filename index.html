@@ -27,7 +27,7 @@
     --ring:0 0 0 1px rgba(24,38,43,.06), 0 1px 2px rgba(24,38,43,.06), 0 12px 32px -12px rgba(24,38,43,.18);
   }
   * { box-sizing:border-box; }
-  html { scroll-behavior:smooth; }
+  html { scroll-behavior:smooth; scroll-padding-top:80px; }
   body { margin:0; background:var(--canvas); color:var(--ink); font-family:var(--sans); font-size:18px; line-height:1.6; -webkit-font-smoothing:antialiased; }
   ::selection { background:var(--mark); color:var(--ink); }
   a { color:inherit; text-underline-offset:.18em; text-decoration-thickness:1px; }
@@ -37,7 +37,11 @@
   p { margin:0; }
 
   /* header */
-  .top { display:flex; align-items:center; justify-content:space-between; gap:20px; padding-block:22px; }
+  .bar { position:sticky; top:0; z-index:30; background:rgba(238,242,239,.8); -webkit-backdrop-filter:saturate(1.5) blur(14px); backdrop-filter:saturate(1.5) blur(14px); border-bottom:1px solid transparent; transition:border-color 200ms ease, box-shadow 200ms ease; }
+  .bar.stuck { border-bottom-color:var(--hair); box-shadow:0 8px 24px -18px rgba(24,38,43,.35); }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:20px; padding-block:14px; position:relative; }
+  .burger { display:none; font:inherit; font-size:16px; font-weight:600; color:var(--ink); background:transparent; border:1px solid #b9c4be; border-radius:8px; padding:8px 12px; cursor:pointer; }
+  .drop { display:none; }
   .brand { font-weight:700; letter-spacing:-.01em; text-decoration:none; white-space:nowrap; }
   .btn { white-space:nowrap; }
   .menu { display:flex; align-items:center; gap:26px; font-size:16px; }
@@ -48,6 +52,25 @@
   .btn { display:inline-block; background:var(--action); color:var(--on-action); font-weight:600; font-size:17px; padding:13px 20px; border-radius:8px; text-decoration:none; border:0; cursor:pointer; font-family:inherit; transition:transform 160ms var(--ease-out), background-color 150ms ease; }
   .btn:active { transform:scale(.97); background:var(--action-press); }
   .menu .btn { padding:9px 15px; font-size:16px; color:var(--on-action); }
+
+  /* pointer extras: all optional, only on a mouse, off with reduced motion */
+  [data-mag] { transition:transform 160ms var(--ease-out), background-color 150ms ease, box-shadow 200ms ease, translate 320ms var(--ease-out); }
+  [data-tilt] { transition:transform 260ms var(--ease-out); transform-style:preserve-3d; }
+  .close { position:relative; }
+  .close::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity 350ms ease; background:radial-gradient(460px circle at var(--mx,50%) var(--my,50%), rgba(255,224,122,.13), transparent 70%); }
+  .close.lit::before { opacity:1; }
+  .close > .wrap { position:relative; }
+  .cur { position:fixed; left:0; top:0; width:28px; height:28px; margin:-14px 0 0 -14px; border:1.5px solid var(--action); border-radius:50%; pointer-events:none; z-index:60; opacity:0; transition:opacity 200ms ease, scale 220ms var(--ease-out), background-color 200ms ease, border-color 200ms ease; }
+  .cur.on { opacity:.75; }
+  .cur.big { scale:1.65; background:rgba(184,67,26,.1); }
+  .cur.dark { border-color:var(--mark); }
+  .cur.dark.big { background:rgba(255,224,122,.14); }
+  .cur.hide { opacity:0; }
+  .up { position:fixed; right:22px; bottom:22px; z-index:25; width:46px; height:46px; border-radius:50%; border:0; background:var(--ink); color:#fff; cursor:pointer; box-shadow:var(--ring), 0 0 0 1px rgba(255,255,255,.28); display:grid; place-items:center; opacity:0; visibility:hidden; transform:translateY(10px); transition:opacity 220ms ease, transform 220ms var(--ease-out), visibility 0s linear 220ms, background-color 150ms ease; }
+  .up.on { opacity:1; visibility:visible; transform:none; transition-delay:0s; }
+  .up svg { width:18px; height:18px; }
+  tbody tr { transition:background-color 150ms ease; }
+  .reads em::after { content:"\2192"; display:inline-block; margin-left:10px; transition:transform 200ms var(--ease-out); }
 
   /* opening */
   .open { padding-block:56px 34px; }
@@ -181,7 +204,12 @@
   footer .wrap { border-top:1px solid #33444a; padding-top:22px; }
 
   @media (hover:hover) and (pointer:fine) {
-    .btn:hover { background:var(--action-press); }
+    .btn:hover { background:var(--action-press); transform:translateY(-1px); box-shadow:0 8px 18px -10px rgba(156,55,18,.7); }
+    .btn:active { transform:scale(.97); box-shadow:none; }
+    .up:hover { background:var(--action); }
+    tbody tr:hover { background:#f5f8f6; }
+    .reads a:hover em::after { transform:translateX(5px); }
+    .burger:hover { border-color:var(--ink); }
     .menu a:not(.btn):hover { color:var(--ink); }
     .q:hover { border-color:var(--ink); }
     .reads a:hover span { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.16em; }
@@ -203,9 +231,17 @@
     tbody th { grid-column:1/-1; width:auto; padding-bottom:0; }
     tbody td { border-top:0; padding-top:4px; }
   }
+  @media (max-width:430px) { .brand span { display:none; } }
   @media (max-width:560px) {
     body { font-size:17px; }
-    .menu a:not(.btn) { display:none; }
+    .menu > a:not(.btn) { display:none; }
+    .menu { gap:10px; }
+    .burger { display:inline-block; }
+    .drop { display:block; position:absolute; right:28px; top:calc(100% + 6px); min-width:210px; background:var(--sheet); border-radius:10px; box-shadow:var(--ring); padding:8px; opacity:0; visibility:hidden; transform:translateY(-6px); transition:opacity 180ms ease, transform 180ms var(--ease-out), visibility 0s linear 180ms; }
+    .drop.open { opacity:1; visibility:visible; transform:none; transition-delay:0s; }
+    .drop a { display:block; padding:12px 14px; border-radius:6px; color:var(--ink); font-size:17px; text-decoration:none; }
+    .drop a:active { background:var(--tint); }
+    .up { right:14px; bottom:14px; }
     .month { grid-template-columns:1fr; }
     .kit dl { padding:6px 20px; }
     .kit dl div { grid-template-columns:1fr; gap:2px; }
@@ -216,21 +252,31 @@
     html { scroll-behavior:auto; }
     .post mark { transition:none; background-size:100% 62%; }
     .btn, .q { transition:background-color 150ms ease, color 150ms ease, border-color 150ms ease; }
-    .btn:active, .q:active { transform:none; }
+    .btn:active, .q:active, .btn:hover { transform:none; }
+    .up, .drop, .reads em::after, [data-tilt] { transition:none; }
   }
 </style>
 </head>
 <body>
 
-<header class="wrap top">
-  <a class="brand" href="#top">MVLM Foot Traffic Co.</a>
+<header class="bar" id="bar">
+<div class="wrap top">
+  <a class="brand" href="#top">MVLM<span> Foot Traffic Co.</span></a>
   <nav class="menu" aria-label="Main">
     <a href="#month">How it works</a>
     <a href="#pricing">Pricing</a>
     <a href="articles.html">Articles</a>
     <a href="agencies.html">For agencies</a>
-    <a class="btn" href="#free-post">Get a free post</a>
+    <a class="btn" href="#free-post" data-mag>Get a free post</a>
+    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="drop">Menu</button>
   </nav>
+  <div class="drop" id="drop">
+    <a href="#month">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="articles.html">Articles</a>
+    <a href="agencies.html">For agencies</a>
+  </div>
+</div>
 </header>
 
 <main id="top">
@@ -239,7 +285,7 @@
   <div class="open-text">
     <h1>Blog posts for auto repair shops, <mark>written for you</mark> every month.</h1>
     <p>Ready-to-publish posts that answer what people in your town search before they pick a shop. Flat monthly fee, no contract, and the first post is free.</p>
-    <a class="btn" href="#free-post">Get a free post</a>
+    <a class="btn" href="#free-post" data-mag>Get a free post</a>
   </div>
   <div class="scene" id="scene" aria-hidden="true">
     <div class="paper p3"></div>
@@ -269,14 +315,14 @@
       <h2>Each post arrives ready to publish.</h2>
       <p class="lede">You get the article and the search details that go with it, so nobody on your side has to work them out. This is the set delivered with the brake cost sample.</p>
     </div>
-    <dl>
+    <div><dl data-tilt>
       <div><dt>Page title</dt><dd>Brake Job Cost in Tucson, AZ (2026 Price Guide)</dd></div>
       <div><dt>Description</dt><dd>What a brake job costs in Tucson in 2026: pads vs. pads and rotors, what changes the quote, and how to compare estimates.</dd></div>
       <div><dt>Main search</dt><dd>brake job cost Tucson</dd></div>
       <div><dt>Related searches</dt><dd>brake pad replacement Tucson, brake pads and rotors cost, Tucson brake repair</dd></div>
       <div><dt>Page address</dt><dd>/blog/brake-job-cost-tucson</dd></div>
       <div><dt>Links to add</dt><dd>Brake repair page, brake inspection page, appointment page</dd></div>
-    </dl>
+    </dl></div>
   </div>
 </section>
 
@@ -372,12 +418,14 @@
       <input id="f-mail" name="email" type="email" autocomplete="email" placeholder="you@yourshop.com" required>
       <label for="f-note">Anything we should know? <span>(optional)</span></label>
       <textarea id="f-note" name="note" rows="2"></textarea>
-      <button class="btn" type="submit">Send me a free post</button>
+      <button class="btn" type="submit" data-mag>Send me a free post</button>
       <p class="msg" id="req-msg" role="status" aria-live="polite"></p>
     </form>
   </div>
 </div>
 <footer><div class="wrap"><a href="articles.html">Articles</a> &nbsp;&middot;&nbsp; <a href="agencies.html">For agencies and web designers</a> &nbsp;&middot;&nbsp; <a href="sample-1.html">Samples</a><br>&copy; 2026 MVLM Foot Traffic Co. Blog writing for independent auto repair shops.</div></footer>
+
+<button class="up" id="up" type="button" aria-label="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
 <script>
 (function () {
@@ -487,6 +535,61 @@ if (gsap && !still) {
   });
   gsap.from('.open-text > *', { y: 22, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08, clearProps: 'all' });
 }
+// Sticky bar state, back-to-top button, phone menu.
+const bar = document.getElementById('bar'), up = document.getElementById('up');
+const onScroll = () => { bar.classList.toggle('stuck', scrollY > 8); up.classList.toggle('on', scrollY > 700); };
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+up.addEventListener('click', () => scrollTo({ top: 0 }));
+const burger = document.getElementById('burger'), drop = document.getElementById('drop');
+const setMenu = o => { burger.setAttribute('aria-expanded', String(o)); drop.classList.toggle('open', o); };
+burger.addEventListener('click', e => { e.stopPropagation(); setMenu(burger.getAttribute('aria-expanded') !== 'true'); });
+document.addEventListener('click', () => setMenu(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+// Mouse-only extras: magnetic buttons, a spotlight on the dark block, a tilting card, a cursor ring.
+if (!still && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+  const mags = [...document.querySelectorAll('[data-mag]')].map(el => ({ el, x: 0, y: 0 }));
+  const tilt = document.querySelector('[data-tilt]'), dark = document.querySelector('.close');
+  const cur = document.createElement('div'); cur.className = 'cur'; cur.setAttribute('aria-hidden', 'true'); document.body.appendChild(cur);
+  let px = 0, py = 0, cx = 0, cy = 0, raf = 0, seen = false;
+  const frame = () => {
+    cx += (px - cx) * 0.24; cy += (py - cy) * 0.24;
+    cur.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`;
+    raf = Math.abs(px - cx) + Math.abs(py - cy) > 0.2 ? requestAnimationFrame(frame) : 0;
+  };
+  addEventListener('pointermove', e => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    px = e.clientX; py = e.clientY;
+    if (!seen) { seen = true; cx = px; cy = py; cur.classList.add('on'); }
+    if (!raf) raf = requestAnimationFrame(frame);
+    mags.forEach(m => {
+      const r = m.el.getBoundingClientRect();
+      const dx = px - (r.left + r.width / 2 - m.x), dy = py - (r.top + r.height / 2 - m.y);
+      const near = Math.abs(dx) < r.width / 2 + 46 && Math.abs(dy) < r.height / 2 + 46;
+      const x = near ? dx * 0.2 : 0, y = near ? dy * 0.28 : 0;
+      if (x !== m.x || y !== m.y) { m.x = x; m.y = y; m.el.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`; }
+    });
+  }, { passive: true });
+  document.addEventListener('pointerover', e => {
+    const t = e.target.closest ? e.target.closest('a,button,summary,input,textarea') : null;
+    const field = !!t && /INPUT|TEXTAREA/.test(t.tagName);
+    cur.classList.toggle('big', !!t && !field);
+    cur.classList.toggle('hide', field);
+    cur.classList.toggle('dark', !!(e.target.closest && e.target.closest('.close, footer, .up')));
+  });
+  document.documentElement.addEventListener('pointerleave', () => cur.classList.remove('on'));
+  document.documentElement.addEventListener('pointerenter', () => { if (seen) cur.classList.add('on'); });
+  if (dark) {
+    dark.addEventListener('pointermove', e => { const r = dark.getBoundingClientRect(); dark.style.setProperty('--mx', (e.clientX - r.left) + 'px'); dark.style.setProperty('--my', (e.clientY - r.top) + 'px'); dark.classList.add('lit'); }, { passive: true });
+    dark.addEventListener('pointerleave', () => dark.classList.remove('lit'));
+  }
+  if (tilt) {
+    const box = tilt.parentNode;
+    box.addEventListener('pointermove', e => { const r = box.getBoundingClientRect(); const nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5; tilt.style.transform = `perspective(1000px) rotateX(${(-ny * 5).toFixed(2)}deg) rotateY(${(nx * 6).toFixed(2)}deg)`; }, { passive: true });
+    box.addEventListener('pointerleave', () => { tilt.style.transform = ''; });
+  }
+}
+
 const host = document.getElementById('scene');
 function webgl() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } }
 if (host && !still && webgl()) {
