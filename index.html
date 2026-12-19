@@ -507,12 +507,24 @@
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { msg.textContent = 'Please enter an email address we can send the post to.'; f.email.focus(); return; }
     if (f._honey.value) return;
     msg.className = 'msg'; msg.textContent = 'Sending...'; btn.disabled = true;
+    // Give the form service 12 seconds. If it fails or stalls, offer a ready-made email instead.
+    var note = f.note.value.trim(), stop = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (stop) stop.abort(); }, 12000);
     fetch('https://formsubmit.co/ajax/mvlm.foot.traffic.co@gmail.com', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ _subject: 'Free blog post request', _template: 'table', website: site, email: mail, note: f.note.value.trim() })
+      signal: stop ? stop.signal : undefined,
+      body: JSON.stringify({ _subject: 'Free blog post request', _template: 'table', website: site, email: mail, note: note })
     }).then(function (r) { return r.json().then(function (d) { if (!r.ok || String(d.success) === 'false') throw 0; }); })
-      .then(function () { f.classList.add('done'); msg.textContent = 'Got it. Your free post will arrive by email within a few days.'; })
-      .catch(function () { btn.disabled = false; msg.className = 'msg bad'; msg.textContent = 'That did not send. Please email mvlm.foot.traffic.co@gmail.com instead.'; });
+      .then(function () { clearTimeout(timer); f.classList.add('done'); msg.textContent = 'Got it. Your free post will arrive by email within a few days.'; })
+      .catch(function () {
+        clearTimeout(timer); btn.disabled = false; msg.className = 'msg bad'; msg.textContent = 'That did not send. ';
+        var a = document.createElement('a');
+        a.href = 'mailto:mvlm.foot.traffic.co@gmail.com?subject=' + encodeURIComponent('Free blog post request') +
+          '&body=' + encodeURIComponent('Website: ' + site + '\nSend the post to: ' + mail + (note ? '\nNote: ' + note : ''));
+        a.textContent = 'Send it as an email instead';
+        msg.appendChild(a);
+        msg.appendChild(document.createTextNode(', or write to mvlm.foot.traffic.co@gmail.com.'));
+      });
   });
 })();
 </script>
